@@ -9,7 +9,7 @@ uses Bun when available and falls back to Node.js 22 or newer. You can also run
 ## Authenticate
 
 In the Angelbase console, open **Profile → API keys**. Pick a namespace and
-choose **Read** for inspection or **Deploy** to also request deployments. Save
+choose **Read** for inspection or **Read + Write** to also request deployments. Save
 the key when it appears and set `ANGELBASE_API_KEY` in your shell or CI secret
 environment. Revoke the key from the same page when you no longer need it.
 
