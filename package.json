@@ -1,5 +1,5 @@
 {
-  "name": "angelcloud-cli",
+  "name": "abcli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,13 +7,16 @@
     "node": ">=22"
   },
   "bin": {
-    "angelcloud": "./angelcloud"
+    "abcli": "./abcli"
   },
   "files": [
-    "angelcloud",
+    "abcli",
     "cli.mjs"
   ],
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "commander": "^14"
   }
 }

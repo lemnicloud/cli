@@ -1,25 +1,24 @@
 import { readFile } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
+import { Command, InvalidArgumentError } from "commander";
 
-const help = `Usage: angelcloud <command>
-
-  namespaces                            Show the key's namespace
-  services                              List services in the key's namespace
-  deploy <service-id> [ref]               Request a deployment
-  request <method> <api-path> [file|-]    Send an API request with optional JSON
-
-Set ANGELCLOUD_API_KEY to a key from Profile → API keys.
-Set ANGELCLOUD_URL to override https://angelbase.ai.id.
-Use "-" to read a JSON request body from stdin.`;
+const program = new Command()
+  .name("abcli")
+  .description("Manage Angelbase services from the command line.")
+  .addHelpCommand(true)
+  .addHelpText("after", `
+Set ANGELBASE_API_KEY to a key from Profile → API keys.
+Set ANGELBASE_URL to override https://angelbase.ai.id.`)
+  .action(() => program.outputHelp());
 
 function apiOrigin() {
-  const url = new URL(process.env.ANGELCLOUD_URL ?? "https://angelbase.ai.id");
+  const url = new URL(process.env.ANGELBASE_URL ?? "https://angelbase.ai.id");
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (
     (url.protocol !== "https:" && !(url.protocol === "http:" && local)) ||
     url.username || url.password || url.pathname !== "/" || url.search || url.hash
   ) {
-    throw new Error("ANGELCLOUD_URL must be an HTTPS origin or a local HTTP origin.");
+    throw new Error("ANGELBASE_URL must be an HTTPS origin or a local HTTP origin.");
   }
   return url;
 }
@@ -30,9 +29,9 @@ async function request(method, path, body) {
   if (!path.startsWith("/api/") || url.origin !== origin.origin || !url.pathname.startsWith("/api/") || url.hash) {
     throw new Error("Use an API path starting with /api/.");
   }
-  const key = process.env.ANGELCLOUD_API_KEY?.trim();
+  const key = process.env.ANGELBASE_API_KEY?.trim();
   if (!key) {
-    throw new Error("Set ANGELCLOUD_API_KEY to a key from Profile → API keys.");
+    throw new Error("Set ANGELBASE_API_KEY to a key from Profile → API keys.");
   }
   const headers = { Authorization: `Bearer ${key}` };
   if (body !== undefined) {
@@ -65,9 +64,17 @@ async function listRecords(collection) {
 
 function recordID(value) {
   if (!/^[a-z0-9]{15}$/.test(value)) {
-    throw new Error("Use the record ID returned by the API.");
+    throw new InvalidArgumentError("Use the record ID returned by the API.");
   }
   return value;
+}
+
+function requestMethod(value) {
+  const method = value.toUpperCase();
+  if (!["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    throw new InvalidArgumentError("Use GET, POST, PUT, PATCH or DELETE.");
+  }
+  return method;
 }
 
 async function readJSON(file) {
@@ -87,37 +94,43 @@ async function readJSON(file) {
   return text;
 }
 
-async function run([command, ...args]) {
-  if (!command || command === "--help" || command === "-h" || command === "help") {
-    console.log(help);
-    return;
-  }
-  if (command === "namespaces" && args.length === 0) {
-    return listRecords("namespaces");
-  }
-  if (command === "services" && args.length === 0) {
-    return listRecords("services");
-  }
-  let response;
-  if (command === "deploy" && args.length >= 1 && args.length <= 2) {
-    const [id, ref] = args;
-    response = await request("POST", `/api/services/${recordID(id)}/deploy`, JSON.stringify({ ref }));
-  } else if (command === "request" && args.length >= 2 && args.length <= 3) {
-    const [verb, path, file] = args;
-    const method = verb.toUpperCase();
-    if (!["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method) || (method === "GET" && file)) {
-      throw new Error("Use GET, POST, PUT, PATCH or DELETE. A body requires a write method.");
-    }
-    response = await request(method, path, file ? await readJSON(file) : undefined);
-  } else {
-    throw new Error("Invalid command or arguments. Run angelcloud --help for usage.");
-  }
+async function writeResponse(response) {
   if (response.body) await pipeline(response.body, process.stdout);
 }
 
+program.command("namespaces")
+  .description("Show the key's namespace")
+  .action(() => listRecords("namespaces"));
+
+program.command("services")
+  .description("List services in the key's namespace")
+  .action(() => listRecords("services"));
+
+program.command("deploy")
+  .description("Request a deployment")
+  .argument("<service-id>", "service record ID", recordID)
+  .argument("[ref]", "Git ref (defaults to the service ref)")
+  .action(async (id, ref) => {
+    const response = await request("POST", `/api/services/${id}/deploy`, JSON.stringify({ ref }));
+    await writeResponse(response);
+  });
+
+program.command("request")
+  .description("Send an API request")
+  .argument("<method>", "HTTP request method", requestMethod)
+  .argument("<api-path>", "path starting with /api/")
+  .argument("[file]", 'JSON request body file, or "-" for stdin')
+  .action(async (method, path, file) => {
+    if (method === "GET" && file) {
+      throw new Error("A body requires a write method.");
+    }
+    const response = await request(method, path, file ? await readJSON(file) : undefined);
+    await writeResponse(response);
+  });
+
 try {
-  await run(process.argv.slice(2));
+  await program.parseAsync();
 } catch (error) {
-  console.error(`angelcloud: ${error.message}`);
+  console.error(`abcli: ${error.message}`);
   process.exitCode = 1;
 }

@@ -9,7 +9,7 @@ const script = fileURLToPath(new URL("./cli.mjs", import.meta.url));
 
 async function cli(origin, args, input) {
   const child = spawn(process.execPath, [script, ...args], {
-    env: { ...process.env, ANGELCLOUD_URL: origin, ANGELCLOUD_API_KEY: "test-key" },
+    env: { ...process.env, ANGELBASE_URL: origin, ANGELBASE_API_KEY: "test-key" },
     stdio: ["pipe", "pipe", "pipe"],
   });
   let stdout = "";
@@ -20,6 +20,22 @@ async function cli(origin, args, input) {
   const [status] = await once(child, "close");
   return { status, stdout, stderr };
 }
+
+test("abcli generates help and rejects invalid arguments", async () => {
+  const origin = "http://127.0.0.1:1";
+  const help = await cli(origin, []);
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /Usage: abcli/);
+  const commandHelp = await cli(origin, ["help", "request"]);
+  assert.equal(commandHelp.status, 0, commandHelp.stderr);
+  assert.match(commandHelp.stdout, /Usage: abcli request/);
+  const missing = await cli(origin, ["deploy"]);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /missing required argument 'service-id'/);
+  const unknown = await cli(origin, ["services", "--unknown"]);
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /unknown option '--unknown'/);
+});
 
 test("CLI paginates, forwards JSON and uses the key only on the configured origin", async (t) => {
   const requests = [];

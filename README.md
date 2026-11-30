@@ -1,27 +1,32 @@
-# Angelcloud CLI
+# abcli
 
-Run `./angelcloud` from this checkout on macOS, Linux, or FreeBSD. The launcher
+Install dependencies with `bun install` or `npm install`.
+
+Run `./abcli` from this checkout on macOS, Linux, or FreeBSD. The launcher
 uses Bun when available and falls back to Node.js 22 or newer. You can also run
 `bun cli.mjs` or `node cli.mjs` directly, including on Windows.
 
 ## Authenticate
 
-In the Angelcloud console, open **Profile → API keys**. Pick a namespace and
+In the Angelbase console, open **Profile → API keys**. Pick a namespace and
 choose **Read** for inspection or **Deploy** to also request deployments. Save
-the key when it appears and set `ANGELCLOUD_API_KEY` in your shell or CI secret
+the key when it appears and set `ANGELBASE_API_KEY` in your shell or CI secret
 environment. Revoke the key from the same page when you no longer need it.
 
-The CLI defaults to `https://angelbase.ai.id`. Set `ANGELCLOUD_URL` for another
+The CLI defaults to `https://angelbase.ai.id`. Set `ANGELBASE_URL` for another
 HTTPS origin or a local HTTP test server.
 
 ## Commands
 
+Use `./abcli --help` for the command list and `./abcli help deploy` for help
+with a specific command.
+
 ```sh
-./angelcloud namespaces
-./angelcloud services
-./angelcloud deploy SERVICE_ID main
-./angelcloud request GET "/api/namespaces/NAMESPACE_ID/latest-deployments"
-./angelcloud request POST "/api/services/SERVICE_ID/deploy" deploy.json
+./abcli namespaces
+./abcli services
+./abcli deploy SERVICE_ID main
+./abcli request GET "/api/namespaces/NAMESPACE_ID/latest-deployments"
+./abcli request POST "/api/services/SERVICE_ID/deploy" deploy.json
 ```
 
 `namespaces` shows the key's namespace. `services` fetches every page of its

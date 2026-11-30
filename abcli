@@ -13,5 +13,5 @@ fi
 if command -v node >/dev/null 2>&1; then
     exec node "$cli_dir/cli.mjs" "$@"
 fi
-echo "Install Bun or Node.js 22+ to run angelcloud." >&2
+echo "Install Bun or Node.js 22+ to run abcli." >&2
 exit 1
