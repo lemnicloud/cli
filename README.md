@@ -8,10 +8,12 @@ uses Bun when available and falls back to Node.js 22 or newer. You can also run
 
 ## Authenticate
 
-In the Angelbase console, open **Profile → API keys**. Pick a namespace and
-choose **Read** for inspection or **Read + Write** to also request deployments. Save
-the key when it appears and set `ANGELBASE_API_KEY` in your shell or CI secret
-environment. Revoke the key from the same page when you no longer need it.
+In the Angelbase console, a namespace owner or admin opens the namespace's
+**Secrets** page and adds a key under **API keys**. Choose **Read** for
+inspection, **Read + Write** to also change resources and request deployments,
+or **Read + Write + Delete** to also delete resources. Save the key when it
+appears and set `ANGELBASE_API_KEY` in your shell or CI secret environment.
+Revoke the key from the same page when you no longer need it.
 
 The CLI defaults to `https://angelbase.ai.id`. Set `ANGELBASE_URL` for another
 HTTPS origin or a local HTTP test server.
@@ -35,7 +37,7 @@ the service default. A deploy result describes the deployment request. Check
 the latest-deployments API for progress.
 
 The generic `request` command accepts an API path and an optional JSON file.
-Pass `-` to read the JSON from stdin. Its access follows the key's permissions.
+Pass `-` to read the JSON from stdin. Its access follows the key's access level.
 Successful output goes to stdout. Errors go to stderr with a nonzero exit code.
 
 ## Tests

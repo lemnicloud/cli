@@ -7,7 +7,7 @@ const program = new Command()
   .description("Manage Angelbase services from the command line.")
   .addHelpCommand(true)
   .addHelpText("after", `
-Set ANGELBASE_API_KEY to a key from Profile → API keys.
+Set ANGELBASE_API_KEY to an API key from a namespace's Secrets page.
 Set ANGELBASE_URL to override https://angelbase.ai.id.`)
   .action(() => program.outputHelp());
 
@@ -31,7 +31,7 @@ async function request(method, path, body) {
   }
   const key = process.env.ANGELBASE_API_KEY?.trim();
   if (!key) {
-    throw new Error("Set ANGELBASE_API_KEY to a key from Profile → API keys.");
+    throw new Error("Set ANGELBASE_API_KEY to an API key from a namespace's Secrets page.");
   }
   const headers = { Authorization: `Bearer ${key}` };
   if (body !== undefined) {
