@@ -1,0 +1,17 @@
+#!/bin/sh
+cli_dir="$(dirname "$0")"
+if [ -L "$0" ]; then
+    target="$(readlink "$0")" || exit 1
+    case "$target" in
+        /*) exec "$target" "$@" ;;
+        *) exec "$cli_dir/$target" "$@" ;;
+    esac
+fi
+if command -v bun >/dev/null 2>&1; then
+    exec bun "$cli_dir/cli.mjs" "$@"
+fi
+if command -v node >/dev/null 2>&1; then
+    exec node "$cli_dir/cli.mjs" "$@"
+fi
+echo "Install Bun or Node.js 22+ to run angelcloud." >&2
+exit 1
