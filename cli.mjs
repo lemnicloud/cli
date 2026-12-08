@@ -4,7 +4,7 @@ import { Command, InvalidArgumentError } from "commander";
 
 const program = new Command()
   .name("abcli")
-  .description("Manage Angelbase services from the command line.")
+  .description("Manage angelbase services from the command line.")
   .addHelpCommand(true)
   .addHelpText("after", `
 Set ANGELBASE_API_KEY to an API key from a namespace's Secrets page.

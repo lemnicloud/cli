@@ -8,7 +8,7 @@ uses Bun when available and falls back to Node.js 22 or newer. You can also run
 
 ## Authenticate
 
-In the Angelbase console, a namespace owner or admin opens the namespace's
+In the angelbase console, a namespace owner or admin opens the namespace's
 **Secrets** page and adds a key under **API keys**. Choose **Read** for
 inspection, **Read + Write** to also change resources and request deployments,
 or **Read + Write + Delete** to also delete resources. Save the key when it
