@@ -1,18 +1,22 @@
 # abcli (standalone client)
 
-A small, dependency-light command-line client for the **angelcloud** API. It lists the resources your API key can see, requests deployments, and sends arbitrary API requests. It runs anywhere Node.js 22+ or Bun is available.
+[![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 
-This repository is the standalone client. The full-featured `abcli` — services, environments, releases, volumes, networks, domains, actions, shells and more — is built from the [`backend`](../backend) repository with `make cli`. Both use the same API keys; use this one when you want a single script you can copy onto a machine without a Go toolchain, and the backend one for day-to-day platform work.
+A small command-line client for the [angelbase](https://angelbase.ai.id) API, started through a POSIX shell launcher that runs Bun or Node.js.
+
+angelbase is a Heroku/fly.io-style platform that runs services in FreeBSD jails. This client lists the resources an API key can see, requests deployments, and sends arbitrary API requests. It runs anywhere Node.js 22+ or Bun is available.
+
+This repository is the standalone client. The full-featured `abcli` (services, environments, releases, volumes, networks, domains, actions, shells and more) is built from the [`backend`](https://github.com/lemnicloud/backend) repository with `make cli`. Both use the same API keys; use this one when you want a single script you can copy onto a machine without a Go toolchain, and the backend one for day-to-day platform work. See the [user documentation](https://angelbase.ai.id/docs/) for the platform itself.
 
 ## Requirements
 
 - [Bun](https://bun.sh/) 1.4.4+ **or** Node.js 22+.
-- An angelcloud console URL and a namespace API key.
+- An angelbase API key for a namespace. The console URL defaults to `https://angelbase.ai.id`.
 
 ## Install
 
 ```sh
-git clone <this repository>
+git clone https://github.com/lemnicloud/cli.git
 cd cli
 bun install        # or: npm install
 
@@ -34,8 +38,8 @@ API keys are created by a namespace owner or admin in the console, under the nam
 Save the key when it is shown; it cannot be retrieved later. Revoke it from the same page when it is no longer needed.
 
 ```sh
-export ANGELBASE_URL="https://console.example.com"
 export ANGELBASE_API_KEY="<your key>"
+export ANGELBASE_URL="https://console.example.com"   # only to override the default
 ```
 
 `ANGELBASE_URL` must be an HTTPS origin, or a local HTTP origin for development. The client never sends the key to any other origin, and it does not follow redirects.
@@ -62,7 +66,7 @@ Run `./abcli help <command>` for per-command help.
 | Variable | Required | Meaning |
 |---|---|---|
 | `ANGELBASE_API_KEY` | yes | Namespace or user API key |
-| `ANGELBASE_URL` | for self-hosted installs | Console origin; set it to your deployment |
+| `ANGELBASE_URL` | no | Console origin; defaults to `https://angelbase.ai.id` |
 
 ## Development and tests
 
@@ -88,13 +92,25 @@ The client is two files: the POSIX `abcli` launcher and `cli.mjs`. `commander` i
 
 | Repository | Role |
 |---|---|
-| `backend` | Control plane and the full `abcli` implementation |
-| `frontend` | Console where API keys are created |
-| `docs` | Design documents, including [`abcli.md`](../docs/abcli.md) |
+| [`backend`](https://github.com/lemnicloud/backend) | Control plane and the full `abcli` implementation |
+| [`frontend`](https://github.com/lemnicloud/frontend) | Console where API keys are created |
+| [`user-docs`](https://github.com/lemnicloud/user-docs) | Source of the [user documentation](https://angelbase.ai.id/docs/) |
 
 ## Notes
 
 This client deliberately has no login flow, no local config file and no implicit namespace selection. It authenticates with an API key on every request, so it is safe to use in CI. For interactive use, the full `abcli` adds `login`, namespace selection, name resolution and the complete resource command set.
+
+## Releases
+
+This repository has no release workflow and is not published to npm (`package.json` is marked private). Use it from a clone.
+
+## Contributing
+
+Issues and pull requests are welcome. Run `node --test` before opening a pull request, and keep the client dependency-light: `commander` is the only runtime dependency.
+
+## Security
+
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do not open a public issue for a suspected vulnerability.
 
 ## License
 
